@@ -18,5 +18,6 @@ function live(){$('join').hidden=true;$('seat').hidden=false;es?.close();es=new 
   es.onerror=()=>{$('lost').textContent='Connection lost. Trying again…';$('lost').hidden=false;if(es.readyState===2)fetch('/api/'+code).then(r=>{if(r.status===404){$('lost').hidden=true;form('This table has closed. Scan the code on the wall again.')}else setTimeout(live,1500)},()=>setTimeout(live,2500))}}
 $('join').onsubmit=async e=>{e.preventDefault();try{me=(await post(`/api/${code}/join`,{name:$('name').value,face:pick})).id;try{localStorage.setItem(K,me)}catch{}live()}catch(x){$('err').textContent=x.message;$('err').hidden=false}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&(!es||es.readyState===2))live()});
+try{navigator.serviceWorker?.register('/sw.js').catch(()=>{})}catch{}
 $('name').oninput=faces;faces();me?live():form()}
 </script></body></html>

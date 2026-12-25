@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Teen Patti Night</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Marcellus;src:url(/marcellus.woff2?wake)}@font-face{font-family:Hanken;src:url(/hanken-500.woff2?wake)}
+html,body{height:100%;margin:0}body{display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:0 24px;box-sizing:border-box;color:#fbefd9;background:linear-gradient(#0009,#000b),#06211c url(/hero.webp?wake) center/cover;font:18px/1.5 Hanken,system-ui,sans-serif}
+h1{font:400 clamp(38px,6vw,76px)/1.1 Marcellus,serif;margin:0}p{margin:0;max-width:30em;text-shadow:0 1px 4px #000}
+i{display:block;width:min(320px,70vw);height:4px;border-radius:4px;background:#fff2;overflow:hidden}i::after{content:"";display:block;height:100%;width:35%;border-radius:4px;background:linear-gradient(90deg,#cfa662,#ecd3a0);animation:s 1.6s ease-in-out infinite alternate}
+@keyframes s{to{transform:translateX(186%)}}@media(prefers-reduced-motion:reduce){i::after{animation:none;width:100%}}
+</style></head><body><h1>Setting the table</h1><i></i><p id="m" role="status">The game was resting. It opens by itself in under a minute.</p>
+<script>
+const t0=Date.now();
+async function check(){
+  try{const r=await fetch('/healthz',{cache:'no-store'});if(r.ok)return location.reload()}catch{}
+  if(Date.now()-t0>90000)document.getElementById('m').textContent='This is taking longer than usual. Check your internet connection. Still trying…';
+  setTimeout(check,2000);
+}
+check();
+</script></body></html>

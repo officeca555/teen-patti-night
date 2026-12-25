@@ -25,5 +25,8 @@ Games: Classic, Muflis (lowest wins), AK47 (A, K, 4, 7 are jokers), Joker (one r
 
 Tables live in memory: restarting the server closes them.
 
+## Online, on a free host
+A free server sleeps after about 15 minutes without visitors and takes up to a minute to wake. A computer that has opened the game before shows a "Setting the table" page meanwhile (`public/sw.js`, `public/wake.html`). While the wall is open it keeps the server awake through breaks of up to 3 hours.
+
 ## The artwork
 The table, chips, medallions and backgrounds were rendered in Blender (`art/scene.py`); the card sheet and felt print come from `art/cards.js`, and `art/assets.py` turns the renders into `public/*.webp`. The paths in those scripts point at `/tmp/art`. Court card pictures: Vector Playing Cards by Byron Knoll, public domain. Fonts: Marcellus and Hanken Grotesk (SIL Open Font License).
