@@ -2,7 +2,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const { Game, id, VARIANTS } = require('./public/engine.js');
 const PORT = process.env.PORT || 3000, PUB = path.join(__dirname, 'public'), rooms = new Map();
-const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', woff2: 'font/woff2' };
+const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', woff2: 'font/woff2', webp: 'image/webp' };
 const FILES = new Map(fs.readdirSync(PUB).map(f => ['/' + f, { body: fs.readFileSync(path.join(PUB, f)), type: TYPES[f.split('.').pop()] }]));
 const lan = () => Object.entries(os.networkInterfaces()).flatMap(([n, a]) => a.filter(x => x.family === 'IPv4' && !x.internal).map(x => ({ n, ip: x.address })))
   .sort((a, b) => rate(b) - rate(a))[0]?.ip || 'localhost';
@@ -56,7 +56,7 @@ const server = http.createServer(async (req, res) => {
     }
     const f = p === '/' ? FILES.get('/wall.html') : /^\/[A-Z]{4}$/.test(p) ? FILES.get('/play.html') : FILES.get(p);
     if (!f) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('Not found'); }
-    res.writeHead(200, { 'content-type': f.type, 'cache-control': f.type === 'font/woff2' ? 'max-age=604800' : 'no-cache' }); res.end(f.body);
+    res.writeHead(200, { 'content-type': f.type, 'cache-control': /font|image/.test(f.type) ? 'max-age=604800' : 'no-cache' }); res.end(f.body);
   } catch (e) { if (!res.headersSent) send(res, 400, { error: 'Bad request' }); }
 });
 setInterval(() => { const now = Date.now(); for (const [code, r] of rooms) { if (r.game.tick(now)) push(r); if (!r.live.size && now - r.used > 2 * 3600e3) rooms.delete(code); } }, 200);

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Teen Patti Night</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/ui.css"></head>
 <body><div id="wall"></div>
-<div id="bar" style="position:fixed;right:12px;top:12px;display:flex;gap:8px;font-size:15px"><button class="quiet" id="next" hidden>Next hand</button><button class="quiet" id="end" hidden>End game</button><button class="quiet" id="full">Full screen</button></div>
+<div id="bar"><button class="quiet" id="next" hidden>Next hand</button><button class="quiet" id="end" hidden>End game</button><button class="quiet" id="full">Full screen</button></div>
 <p id="lost" class="err" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%)" role="alert" hidden>Connection lost. Trying again…</p>
 <script src="/qrcode.js"></script><script src="/engine.js"></script><script src="/ui.js"></script>
 <script>
@@ -17,7 +17,7 @@ async function open(fresh){
 }
 $('wall').style.height='100vh';$('full').onclick=()=>{UI.wake();document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
 $('next').onclick=()=>act({t:'next'});$('end').onclick=()=>{if(sure){sure=0;$('end').textContent='End game';act({t:'end'})}else{sure=1;$('end').textContent='Press again to end';setTimeout(()=>{sure=0;$('end').textContent='End game'},3000)}};
-addEventListener('pointerdown',UI.wake);document.addEventListener('fullscreenchange',()=>$('full').hidden=!!document.fullscreenElement);
+addEventListener('pointerdown',UI.wake);let idle;const awake=()=>{document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.add('idle'),3500)};for(const t of ['pointermove','pointerdown','keydown'])addEventListener(t,awake);awake();document.addEventListener('fullscreenchange',()=>$('full').hidden=!!document.fullscreenElement);
 try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}
 open()}
 </script></body></html>

@@ -24,3 +24,6 @@ If phones can't open the page, the Wi-Fi is probably keeping devices apart (comm
 Games: Classic, Muflis (lowest wins), AK47 (A, K, 4, 7 are jokers), Joker (one rank is wild), Surprise (changes every hand).
 
 Tables live in memory: restarting the server closes them.
+
+## The artwork
+The table, chips, medallions and backgrounds were rendered in Blender (`art/scene.py`); the card sheet and felt print come from `art/cards.js`, and `art/assets.py` turns the renders into `public/*.webp`. The paths in those scripts point at `/tmp/art`. Court card pictures: Vector Playing Cards by Byron Knoll, public domain. Fonts: Marcellus and Hanken Grotesk (SIL Open Font License).
