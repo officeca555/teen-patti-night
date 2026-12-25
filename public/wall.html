@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Teen Patti Night</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/ui.css"></head>
+<body><div id="wall"></div>
+<div id="bar" style="position:fixed;right:12px;top:12px;display:flex;gap:8px;font-size:15px"><button class="quiet" id="next" hidden>Next hand</button><button class="quiet" id="end" hidden>End game</button><button class="quiet" id="full">Full screen</button></div>
+<p id="lost" class="err" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%)" role="alert" hidden>Connection lost. Trying again…</p>
+<script src="/qrcode.js"></script><script src="/engine.js"></script><script src="/ui.js"></script>
+<script>
+{const $=i=>document.getElementById(i);let room,url,es,sure=0;
+const load=()=>{try{return JSON.parse(sessionStorage.getItem('tp-wall'))}catch{return null}};
+const post=(p,b)=>fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(async r=>{const j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error),{status:r.status});return j});
+const act=a=>post(`/api/${room.code}/act`,{key:room.key,...a}).catch(e=>{$('lost').textContent=e.message;$('lost').hidden=false;setTimeout(()=>$('lost').hidden=true,4000)});
+async function open(fresh){
+  room=fresh?null:load();if(!room){room=await post('/api/new');try{sessionStorage.setItem('tp-wall',JSON.stringify(room))}catch{}}
+  es?.close();es=new EventSource(`/api/${room.code}/live?key=${room.key}`);
+  es.onmessage=e=>{const v=JSON.parse(e.data);$('lost').hidden=true;UI.wall($('wall'),v,{url:room.url,act});$('next').hidden=v.phase!=='show';$('end').hidden=!['bet','side','show'].includes(v.phase)};
+  es.onerror=async()=>{$('lost').textContent='Connection lost. Trying again…';$('lost').hidden=false;if(es.readyState===2){es.close();setTimeout(()=>fetch(`/api/${room.code}`).then(r=>open(r.status===404)).catch(()=>setTimeout(()=>open(),3000)),1500)}};
+}
+$('wall').style.height='100vh';$('full').onclick=()=>{UI.wake();document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
+$('next').onclick=()=>act({t:'next'});$('end').onclick=()=>{if(sure){sure=0;$('end').textContent='End game';act({t:'end'})}else{sure=1;$('end').textContent='Press again to end';setTimeout(()=>{sure=0;$('end').textContent='End game'},3000)}};
+addEventListener('pointerdown',UI.wake);document.addEventListener('fullscreenchange',()=>$('full').hidden=!!document.fullscreenElement);
+try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}
+open()}
+</script></body></html>

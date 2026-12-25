@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Teen Patti Night</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/ui.css"><style>body{height:100dvh}#seat{height:100%}</style></head>
+<body>
+<form class="phone" id="join" hidden><h1 style="font-size:44px">Teen Patti Night</h1><label for="name">Your name</label><input id="name" maxlength="14" autocomplete="nickname" required>
+<span>Pick a face</span><div class="pick" id="pick"></div><p class="err" id="err" role="alert" hidden></p><button style="min-height:58px;font-size:20px">Sit at the table</button></form>
+<main id="seat" hidden></main>
+<p id="lost" class="err" style="position:fixed;inset:auto 16px 16px;text-align:center" role="alert" hidden>Connection lost. Trying again…</p>
+<script src="/engine.js"></script><script src="/ui.js"></script>
+<script>
+{const $=i=>document.getElementById(i),code=location.pathname.split('/')[1],K='tp-'+code;let me,es,pick=Math.floor(Math.random()*8);
+try{me=localStorage.getItem(K)}catch{}
+const post=(p,b)=>fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.error);return j},()=>{throw new Error('No connection. Check your Wi-Fi.')});
+const oops=t=>{$('lost').textContent=t;$('lost').hidden=false;setTimeout(()=>$('lost').hidden=true,4000)};
+function faces(){$('pick').innerHTML=[0,1,2,3,4,5,6,7].map(i=>`<button type="button" id="f${i}" aria-label="Face ${i+1}" aria-pressed="${i===pick}">${UI.face(i)}</button>`).join('');for(let i=0;i<8;i++)$('f'+i).onclick=()=>{pick=i;faces();$('f'+i).focus()}}
+function form(msg){es?.close();me=null;try{localStorage.removeItem(K)}catch{}$('join').hidden=false;$('seat').hidden=true;$('err').hidden=!msg;$('err').textContent=msg||''}
+function live(){$('join').hidden=true;$('seat').hidden=false;es?.close();es=new EventSource(`/api/${code}/live?id=${me}`);
+  es.onmessage=e=>{const v=JSON.parse(e.data);if(!v.me)return form('You left the table. Sit down again to play.');$('lost').hidden=true;UI.phone($('seat'),v,a=>post(`/api/${code}/act`,{id:me,...a}).catch(e=>oops(e.message)))};
+  es.onerror=()=>{$('lost').textContent='Connection lost. Trying again…';$('lost').hidden=false;if(es.readyState===2)fetch('/api/'+code).then(r=>{if(r.status===404){$('lost').hidden=true;form('This table has closed. Scan the code on the wall again.')}else setTimeout(live,1500)},()=>setTimeout(live,2500))}}
+$('join').onsubmit=async e=>{e.preventDefault();try{me=(await post(`/api/${code}/join`,{name:$('name').value,face:pick})).id;try{localStorage.setItem(K,me)}catch{}live()}catch(x){$('err').textContent=x.message;$('err').hidden=false}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&(!es||es.readyState===2))live()});
+faces();me?live():form()}
+</script></body></html>
